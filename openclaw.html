@@ -196,7 +196,7 @@
                     var ds = new DecompressionStream("gzip");
                     var reader = src.pipeThrough(ds).getReader();
                     var chunks = [];
-                    var total = 119936223; // uncompressed size
+                    var total = 119939275; // uncompressed size
                     var loaded = 0;
                     function read() {
                         return reader.read().then(function (res) {

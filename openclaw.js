@@ -29,7 +29,7 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: /tmp/tmpwffn_k2b.js
+// include: /tmp/tmp0swv3y03.js
 
   if (!Module['expectedDataFileDownloads']) Module['expectedDataFileDownloads'] = 0;
   Module['expectedDataFileDownloads']++;
@@ -152,11 +152,11 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
     }
 
     }
-    loadPackage({"files": [{"filename": "/ASSETS.ZIP", "start": 0, "end": 477373}, {"filename": "/CLAW.REZ", "start": 477373, "end": 119799259}, {"filename": "/clacon.ttf", "start": 119799259, "end": 119873471}, {"filename": "/console02.tga", "start": 119873471, "end": 119936223}], "remote_package_size": 119936223});
+    loadPackage({"files": [{"filename": "/ASSETS.ZIP", "start": 0, "end": 477373}, {"filename": "/CLAW.REZ", "start": 477373, "end": 119799259}, {"filename": "/clacon.ttf", "start": 119799259, "end": 119873471}, {"filename": "/config.xml", "start": 119873471, "end": 119876523}, {"filename": "/console02.tga", "start": 119876523, "end": 119939275}], "remote_package_size": 119939275});
 
   })();
 
-// end include: /tmp/tmpwffn_k2b.js
+// end include: /tmp/tmp0swv3y03.js
 
 
 var programArgs = [];
