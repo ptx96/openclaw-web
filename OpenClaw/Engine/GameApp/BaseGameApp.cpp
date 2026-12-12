@@ -1463,6 +1463,9 @@ TiXmlElement* CreateDefaultAssetsConfig()
     TiXmlElement* assets = new TiXmlElement("Assets");
 
     XML_ADD_TEXT_ELEMENT("RezArchive", "CLAW.REZ", assets);
+    // CustomArchive is mandatory (see LoadGameOptions): without it the game
+    // aborts when no config.xml exists yet (e.g. on the web build).
+    XML_ADD_TEXT_ELEMENT("CustomArchive", "ASSETS.ZIP", assets);
     XML_ADD_TEXT_ELEMENT("ResourceCacheSize", "50", assets);
     XML_ADD_TEXT_ELEMENT("TempDir", ".", assets);
     XML_ADD_TEXT_ELEMENT("SavesFile", "SAVES.XML", assets);

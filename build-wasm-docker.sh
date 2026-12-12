@@ -26,11 +26,14 @@ if [ ! -f "Build_Release/ASSETS.ZIP" ]; then
     exit 1
 fi
 
+# Extern_Config=OFF embeds Build_Release/config.xml in the data package.
+# Without it the game has to synthesize a default config at startup, and the
+# generated default is incomplete (see OpenClaw/Engine/GameApp/BaseGameApp.cpp).
 docker run --rm \
     -v "$PWD":/src \
     -w /src \
     emscripten/emsdk:latest \
-    bash -c 'mkdir -p build-wasm && cd build-wasm && emcmake cmake -DEmscripten=1 .. && make -j$(nproc)'
+    bash -c 'mkdir -p build-wasm && cd build-wasm && emcmake cmake -DEmscripten=1 -DExtern_Config=OFF .. && make -j$(nproc)'
 
 echo ""
 echo "Build complete. Web outputs are in:"

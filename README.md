@@ -6,6 +6,12 @@ WebAssembly (Emscripten).
 
 Upstream project: <https://github.com/pjasicek/OpenClaw>
 
+## Play online
+
+<https://ptx96.github.io/openclaw-web/>
+
+The web build is published from the `gh-pages` branch of this repository.
+
 ## License
 
 GPL-3.0, same as upstream.
@@ -89,6 +95,37 @@ python3 -m http.server --directory Build_Release 8080
 
 Deployment to GitHub Pages (or any other static hosting) works out of the box —
 the game is entirely static files.
+
+### Deploying on GitHub Pages (>100 MB data file)
+
+GitHub rejects any single file larger than 100 MB, and `openclaw.data` is ~120 MB.
+For the published build the data package is therefore shipped **gzip-compressed**
+as `openclaw.data.gz` (~64 MB):
+
+```sh
+gzip -9 -c Build_Release/openclaw.data > openclaw.data.gz
+```
+
+`Build_Release/openclaw.html` contains a small loader shim that downloads
+`openclaw.data.gz`, decompresses it in the browser with
+`DecompressionStream('gzip')`, and hands the resulting Blob URL to Emscripten
+through `Module.locateFile`. The generated `openclaw.js`/`openclaw.wasm` are
+used unmodified.
+
+The `gh-pages` branch of this repository holds exactly that: `openclaw.html`,
+`openclaw.js`, `openclaw.wasm`, `openclaw.data.gz`, plus an `index.html` redirect.
+If you rebuild, update the uncompressed size in the `var total = ...` line of
+`Build_Release/openclaw.html` so the progress indicator stays accurate.
+
+## Web-specific fixes
+
+Three changes are required for the browser build and are already applied here:
+
+| File | Fix |
+|------|-----|
+| `OpenClaw/Engine/GameApp/MainLoop.cpp` | No `$HOME`/`getpwuid()` in the browser: use the virtual path `/home/user/.config/openclaw/` under `__EMSCRIPTEN__`. |
+| `OpenClaw/Engine/GameApp/BaseGameApp.cpp` | `CreateDefaultAssetsConfig()` now emits the mandatory `<CustomArchive>` element. |
+| `CMakeLists.txt` / build script | Build with `-DExtern_Config=OFF` so `config.xml` is embedded in the data package instead of relying on the synthesized default. |
 
 ## Known limitations on the web
 

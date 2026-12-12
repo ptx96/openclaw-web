@@ -22,6 +22,10 @@ int RunGameEngine(int argc, char** argv)
 
 #if defined(__ANDROID__)
     userDirectory = "/sdcard/claw/";
+#elif defined(__EMSCRIPTEN__)
+    // In the browser there is no real home directory; use a virtual path
+    // that lives inside Emscripten's MEMFS filesystem.
+    userDirectory = "/home/user/.config/openclaw/";
 #elif defined(__WINDOWS__)
     userDirectory = "";
 #else
