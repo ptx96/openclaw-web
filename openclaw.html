@@ -183,38 +183,46 @@
         // hook the generated openclaw.js uses to resolve "openclaw.data".
         _dataBlobUrl: null,
         _dataPromise: null,
+        // Pre-load and decompress the data file before Emscripten starts.
+        // This ensures the Blob URL is ready when locateFile is called.
+        preloadDataFile: function () {
+            if (Module._dataPromise) return Module._dataPromise;
+            Module._dataPromise = fetch("openclaw.data.gz")
+                .then(function (r) {
+                    if (!r.ok) throw new Error(r.status + ": " + r.url);
+                    return r.body;
+                })
+                .then(function (src) {
+                    var ds = new DecompressionStream("gzip");
+                    var reader = src.pipeThrough(ds).getReader();
+                    var chunks = [];
+                    var total = 119936223; // uncompressed size
+                    var loaded = 0;
+                    function read() {
+                        return reader.read().then(function (res) {
+                            if (res.done) {
+                                Module._dataBlobUrl = URL.createObjectURL(new Blob(chunks, { type: "application/octet-stream" }));
+                                return;
+                            }
+                            chunks.push(res.value);
+                            loaded += res.value.length;
+                            Module.dataFileDownloads["openclaw.data"] = { loaded: loaded, total: total };
+                            Module.setStatus && Module.setStatus("Downloading data... (" + loaded + "/" + total + ")");
+                            return read();
+                        });
+                    }
+                    return read();
+                });
+            return Module._dataPromise;
+        },
         locateFile: function (path, prefix) {
             if (path !== 'openclaw.data') return path;
+            // The data file should already be pre-loaded by now.
+            // If not, wait for the promise to resolve.
             if (Module._dataBlobUrl) return Module._dataBlobUrl;
             if (!Module._dataPromise) {
-                Module._dataPromise = fetch("openclaw.data.gz")
-                    .then(function (r) {
-                        if (!r.ok) throw new Error(r.status + ": " + r.url);
-                        return r.body;
-                    })
-                    .then(function (src) {
-                        var ds = new DecompressionStream("gzip");
-                        var reader = src.pipeThrough(ds).getReader();
-                        var chunks = [];
-                        var total = 119936223; // uncompressed size
-                        var loaded = 0;
-                        function read() {
-                            return reader.read().then(function (res) {
-                                if (res.done) {
-                                    Module._dataBlobUrl = URL.createObjectURL(new Blob(chunks, { type: "application/octet-stream" }));
-                                    return;
-                                }
-                                chunks.push(res.value);
-                                loaded += res.value.length;
-                                Module.dataFileDownloads["openclaw.data"] = { loaded: loaded, total: total };
-                                Module.setStatus && Module.setStatus("Downloading data... (" + loaded + "/" + total + ")");
-                                return read();
-                            });
-                        }
-                        return read();
-                    });
+                Module.preloadDataFile();
             }
-            // Return a promise so Emscripten waits for the decompressed blob URL.
             return Module._dataPromise.then(function () {
                 return Module._dataBlobUrl;
             }).catch(function (e) {
@@ -237,13 +245,9 @@
             Module._claw_main();
         },
         preRun: [function () {
-            // Here you can change canvas size dynamically if it's needed
-            // var ratio = window.devicePixelRatio || 1;
-            // Module.canvas.width = Math.max(screen.width, screen.height) * ratio;
-            // Module.canvas.height = Math.min(screen.width, screen.height) * ratio;
-
-            // Don't remove the loading element yet - wait for data to be ready
-            // Module.canvas.style.display = "block";
+            // Start downloading and decompressing the data file immediately.
+            // This runs before Emscripten tries to fetch openclaw.data.
+            Module.preloadDataFile();
         }],
         canvas: (function () {
             var canvas = document.getElementById('canvas');
