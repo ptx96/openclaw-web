@@ -225,6 +225,13 @@
         },
 
         onRuntimeInitialized: function () {
+            // Remove the loading element now that the runtime is ready
+            if (loadingElement) {
+                loadingElement.remove();
+                loadingElement = null;
+            }
+            Module.canvas.style.display = "block";
+
             // The wasm entry point is the keepalive wrapper claw_main()
             // (see OpenClaw/main.cpp); start the game once the runtime is up.
             Module._claw_main();
@@ -235,9 +242,8 @@
             // Module.canvas.width = Math.max(screen.width, screen.height) * ratio;
             // Module.canvas.height = Math.min(screen.width, screen.height) * ratio;
 
-            loadingElement.remove();
-            loadingElement = null;
-            Module.canvas.style.display = "block";
+            // Don't remove the loading element yet - wait for data to be ready
+            // Module.canvas.style.display = "block";
         }],
         canvas: (function () {
             var canvas = document.getElementById('canvas');
