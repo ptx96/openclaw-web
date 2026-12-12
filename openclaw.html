@@ -215,21 +215,15 @@
                 });
             return Module._dataPromise;
         },
+        // NOTE: Emscripten calls locateFile() synchronously, so it must return
+        // a plain string. The .data.gz file is therefore decompressed *before*
+        // openclaw.js is injected (see loadGame below), and by the time this
+        // runs the Blob URL is already available.
         locateFile: function (path, prefix) {
-            if (path !== 'openclaw.data') return path;
-            // The data file should already be pre-loaded by now.
-            // If not, wait for the promise to resolve.
-            if (Module._dataBlobUrl) return Module._dataBlobUrl;
-            if (!Module._dataPromise) {
-                Module.preloadDataFile();
-            }
-            return Module._dataPromise.then(function () {
+            if (path === 'openclaw.data' && Module._dataBlobUrl) {
                 return Module._dataBlobUrl;
-            }).catch(function (e) {
-                console.error("Failed to load openclaw.data.gz", e);
-                if (loadingElement) loadingElement.innerHTML = "Error loading game data: " + e.message;
-                throw e;
-            });
+            }
+            return path;
         },
 
         onRuntimeInitialized: function () {
@@ -245,9 +239,8 @@
             Module._claw_main();
         },
         preRun: [function () {
-            // Start downloading and decompressing the data file immediately.
-            // This runs before Emscripten tries to fetch openclaw.data.
-            Module.preloadDataFile();
+            // Nothing to do here: the data file is decompressed before
+            // openclaw.js is injected, so the Blob URL already exists.
         }],
         canvas: (function () {
             var canvas = document.getElementById('canvas');
@@ -287,16 +280,23 @@
     };
 
     function loadGame() {
-        var script = document.createElement("script");
-        script.async = !0;
-        script.type = "text/javascript";
-        script.src = "openclaw.js";
-        script.onerror = function (t) {
-            console.error("Script Error");
-            console.error(t);
-        };
-        var r = document.getElementsByTagName("script")[0];
-        r.parentNode.insertBefore(script, r);
+        // Decompress openclaw.data.gz first; locateFile() must return the
+        // Blob URL synchronously when openclaw.js starts loading the package.
+        Module.preloadDataFile().then(function () {
+            var script = document.createElement("script");
+            script.async = !0;
+            script.type = "text/javascript";
+            script.src = "openclaw.js";
+            script.onerror = function (t) {
+                console.error("Script Error");
+                console.error(t);
+            };
+            var r = document.getElementsByTagName("script")[0];
+            r.parentNode.insertBefore(script, r);
+        }).catch(function (e) {
+            console.error("Failed to load openclaw.data.gz", e);
+            if (loadingElement) loadingElement.innerHTML = "Error loading game data: " + e.message;
+        });
     }
     
     if (window.localStorage.width && window.localStorage.height && window.localStorage.scale) {
